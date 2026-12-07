@@ -1,245 +1,142 @@
 ---
 audience: equipe
 maturity: brouillon
-maturity_note: "À revalider après validation de l'inventaire des données, des habilitations et des tests de sécurité."
-owner: "Walid Makboul"
-ia: "ChatGPT utilisé pour structurer et rédiger la matrice d'accès, proposer les permissions et les mécanismes de sécurité. Les décisions restent à valider par l'auteur et le groupe."
+maturity_note: "À valider avec le groupe après vérification de l'inventaire des données."
+owner: Walid Makboul
+ia: "ChatGPT utilisé pour structurer et rédiger la matrice des accès. Les choix sont à valider par le groupe."
 ---
 
-# Matrice des accès — Noria Logistique
+# 04 — Matrice des accès
+
+**Projet :** Noria Logistique — Pipeline décisionnel RH  
+**Auteur :** Walid Makboul
 
 ## 1. Objectif
 
-Cette politique définit les droits d'accès au pipeline
-décisionnel RH de Noria Logistique.
+Définir les droits d'accès aux données du pipeline RH selon les responsabilités des utilisateurs.
 
-Elle repose sur les principes suivants :
-
+Principes retenus :
+- Accès interdit par défaut.
 - Moindre privilège.
-- Refus des accès par défaut.
-- Séparation des responsabilités.
-- Contrôle des accès par rôle (RBAC).
-- Restriction des accès par site (RLS).
-- Traçabilité des opérations.
-- Révision régulière des habilitations.
+- Séparation des rôles métiers et techniques.
+- Restriction des données selon le site.
+- Traçabilité des accès sensibles.
 
-## 2. Identification des rôles
+## 2. Rôles d'accès
 
-| Identifiant du rôle | Acteur | Responsabilité |
-|---|---|---|
-| role_rh | Direction RH | Pilotage des effectifs et des absences |
-| role_rh_paie | RH habilitées | Pilotage de la masse salariale |
-| role_finance | Direction financière | Suivi budgétaire et salarial agrégé |
-| role_direction | Direction générale | Consultation des indicateurs consolidés |
-| role_manager | Responsable de site | Consultation des indicateurs de son site |
-| role_data | Data Engineer | Maintenance et contrôle qualité |
-| role_dba | Administrateur PostgreSQL | Administration technique |
-| role_etl_ingestion | Service ETL | Chargement des données Raw |
-| role_etl_integration | Service ETL | Intégration des données dans le DW |
-| role_etl_reporting | Service ETL | Alimentation des Data Marts |
-| role_rssi | RSSI | Audit et supervision de sécurité |
-| role_dpo | DPO | Contrôle de conformité |
+| Rôle | Responsabilité |
+|---|---|
+| Direction RH | Suivi des effectifs et des absences |
+| RH habilitées | Suivi de la masse salariale agrégée |
+| Direction financière | Suivi du budget et de la masse salariale |
+| Direction générale | Consultation des indicateurs consolidés |
+| Manager | Consultation des indicateurs de son site |
+| Data Engineer | Maintenance technique du pipeline |
+| Administrateur PostgreSQL | Administration de la base de données |
+| ETL Ingestion | Chargement des données dans Raw |
+| ETL Intégration | Alimentation du Data Warehouse |
+| ETL Reporting | Alimentation des Data Marts |
+| RSSI | Contrôle de sécurité |
+| DPO | Contrôle de conformité RGPD |
 
-## 3. Matrice des accès métier
+## 3. Matrice des accès métiers
 
-Légende :
-
-- L : lecture des données autorisées.
-- A : lecture des indicateurs agrégés.
+**Légende :**
+- A : lecture des données agrégées.
 - S : lecture limitée au site autorisé.
-- T : consultation des vues techniques.
+- T : accès aux informations techniques uniquement.
 - X : accès interdit.
 
-| Ressource | RH | RH Paie | Finance | DG | Manager | Data Engineer |
+| Ressource | RH | RH habilitées | Finance | Direction | Manager | Data Engineer |
 |---|---|---|---|---|---|---|
-| raw_rh | X | X | X | X | X | X |
-| dw_rh - données individuelles | X | X | X | X | X | X |
-| dm_pilotage_rh | A | X | X | A consolidé | X | T |
-| dm_masse_salariale | X | A | A | A consolidé | X | T |
-| dm_management | X | X | X | X | S | T |
+| Raw RH | X | X | X | X | X | X |
+| Data Warehouse individuel | X | X | X | X | X | X |
+| Data Mart RH | A | A | X | A consolidé | X | T |
+| Data Mart Masse salariale | X | A | A | A consolidé | X | T |
+| Data Mart Management | X | X | X | X | S | T |
 | Salaires individuels | X | X | X | X | X | X |
-| Motifs médicaux | X | X | X | X | X | X |
-| Modification des données métier | X | X | X | X | X | X |
-| Export des données | X | X | X | X | X | X |
+| Informations médicales | X | X | X | X | X | X |
 
-Les utilisateurs métiers consultent les indicateurs
-autorisés dans Power BI, sans connexion SQL directe.
+Les utilisateurs métiers consultent les indicateurs via Power BI, sans accès direct aux tables PostgreSQL.
 
-Les données nécessaires aux opérations de paie restent
-accessibles dans les applications sources selon leurs
-propres politiques d'habilitation.
+## 4. Accès techniques
 
-## 4. Matrice des accès techniques
-
-| Ressource | ETL Ingestion | ETL Integration | ETL Reporting |
+| Ressource | ETL Ingestion | ETL Intégration | ETL Reporting |
 |---|---|---|---|
-| raw_rh | INSERT | SELECT | Interdit |
-| dw_rh | Interdit | SELECT, INSERT, UPDATE | SELECT |
-| dm_pilotage_rh | Interdit | Interdit | SELECT, INSERT, UPDATE |
-| dm_masse_salariale | Interdit | Interdit | SELECT, INSERT, UPDATE |
-| dm_management | Interdit | Interdit | SELECT, INSERT, UPDATE |
+| Raw RH | INSERT | SELECT | X |
+| Data Warehouse | X | SELECT, INSERT, UPDATE | SELECT |
+| Data Marts | X | X | SELECT, INSERT, UPDATE |
 
-Les permissions sont limitées aux tables et colonnes
-nécessaires à chaque traitement.
+Les permissions sont limitées aux tables nécessaires à chaque traitement.
 
-Les comptes techniques sont distincts des comptes humains.
-Les opérations de purge utilisent une habilitation dédiée.
+Les comptes techniques sont distincts des comptes utilisateurs.
 
-## 5. Justification des restrictions
+## 5. Restrictions de sécurité
 
-### Direction RH
+- Les managers accèdent uniquement aux indicateurs de leur site : Lyon, Lille ou Nantes.
+- Les données individuelles ne sont pas exposées dans Power BI.
+- Les salaires individuels et les informations médicales sont exclus des tableaux de bord.
+- Les exports sont interdits par défaut.
+- Un seuil de 10 salariés est proposé pour masquer les indicateurs sensibles des petits groupes.
+- Les accès exceptionnels doivent être justifiés, autorisés et journalisés.
 
-Accès aux indicateurs sociaux agrégés nécessaires au
-pilotage des effectifs, du turnover et de l'absentéisme.
+Le seuil de 10 salariés reste à valider avec le groupe.
 
-### Direction financière
+## 6. Gestion des habilitations
 
-Accès aux indicateurs agrégés de masse salariale et de
-budget, sans accès aux absences individuelles.
-
-### Direction générale
-
-Accès uniquement aux vues consolidées nécessaires
-aux décisions stratégiques.
-
-### Managers
-
-Accès limité aux indicateurs collectifs du site dont
-ils sont responsables.
-
-Un manager de Lille ne peut pas consulter les
-indicateurs des sites de Lyon ou Nantes.
-
-### Équipe Data
-
-Accès aux métadonnées, métriques de qualité et vues
-techniques nécessaires à la maintenance.
-
-L'accès exceptionnel aux données individuelles doit
-être justifié, approuvé, temporaire et journalisé.
-
-### Administrateur PostgreSQL
-
-Administration de l'infrastructure et des permissions.
-
-Les privilèges élevés sont réservés aux interventions
-nécessaires, avec journalisation et contrôle renforcé.
-
-### DPO et RSSI
-
-Accès aux éléments nécessaires aux missions de contrôle,
-sans droit permanent de consultation de l'ensemble
-des données individuelles.
-
-## 6. Mécanismes de sécurité
-
-### RBAC
-
-Les permissions sont attribuées selon le rôle
-professionnel de chaque utilisateur.
-
-### RLS
-
-Les managers disposent d'un filtrage dynamique selon
-leur site d'affectation :
-
-- Lyon.
-- Lille.
-- Nantes.
-
-Le filtrage est contrôlé dans les couches d'exposition
-PostgreSQL et Power BI selon le mode de connexion retenu.
-
-### Restriction des colonnes
-
-Les vues métier n'exposent pas les identifiants
-individuels, les rémunérations individuelles ni les
-informations médicales.
-
-### Protection contre la réidentification
-
-Un seuil minimal de diffusion de 10 salariés est
-proposé pour les indicateurs sensibles.
-
-Ce seuil reste à valider par le groupe et le DPO fictif.
-
-Les filtres, totaux et comparaisons entre périodes
-doivent également être contrôlés afin d'éviter
-la réidentification par recoupement.
-
-### Authentification
-
-- Comptes utilisateurs individuels.
-- Authentification multifacteur.
-- Gestion centralisée des identités.
-- Interdiction du partage de comptes.
-- Protection et rotation des secrets techniques.
-
-## 7. Cycle de vie des habilitations
-
-| Situation | Action |
+| Situation | Mesure |
 |---|---|
-| Arrivée | Attribution des droits après validation |
-| Changement de poste | Suppression des anciens droits et attribution des nouveaux |
-| Changement de site | Modification du périmètre autorisé |
-| Accès exceptionnel | Autorisation temporaire, motivée et journalisée |
-| Départ | Révocation des accès au moment du départ |
-| Compte compromis | Suspension immédiate et investigation |
+| Arrivée d'un salarié | Attribution des droits nécessaires |
+| Changement de poste | Modification des permissions |
+| Changement de site | Mise à jour du périmètre autorisé |
+| Départ | Suppression des accès |
+| Incident de sécurité | Suspension du compte concerné |
 
-La demande d'accès est formulée par le responsable
-hiérarchique, validée par le responsable des données,
-puis appliquée par l'administrateur habilité.
+Les demandes d'accès sont validées par le responsable métier avant application par l'administrateur habilité.
 
-## 8. Règle de revue des accès
+## 7. Revue des accès
 
-Une revue des habilitations est réalisée tous les trois
-mois, ainsi qu'après chaque changement organisationnel
-ou incident de sécurité significatif.
+Une vérification des habilitations est proposée tous les trois mois.
 
-La revue comprend :
+Elle comprend :
+- La vérification des comptes actifs.
+- Le contrôle des rôles attribués.
+- La suppression des permissions inutiles.
+- Le contrôle des accès temporaires.
+- La conservation d'une trace des décisions.
 
-- Vérification des comptes actifs.
-- Vérification des rôles attribués.
-- Vérification des périmètres géographiques.
-- Suppression des permissions inutilisées ou injustifiées.
-- Vérification des accès temporaires.
-- Contrôle des comptes techniques.
-- Conservation des preuves de validation.
+La Direction RH valide les besoins métier et le RSSI supervise les contrôles de sécurité.
 
-La Direction RH valide les besoins métier.
-Le RSSI contrôle la conformité des habilitations.
-L'administrateur applique les modifications.
+## 8. Journalisation
 
-## 9. Journalisation et audit
-
-Les opérations suivantes doivent être tracées :
+Les événements suivants doivent être tracés :
 
 - Connexions réussies et échouées.
 - Modifications des permissions.
-- Consultations privilégiées.
+- Accès privilégiés.
 - Tentatives d'accès non autorisées détectables.
-- Exports autorisés exceptionnellement.
-- Utilisation des comptes techniques.
+- Exports exceptionnels.
+- Activités des comptes techniques.
 
-Les journaux contiennent uniquement les informations
-nécessaires à l'audit, sans recopier les données RH.
+Les journaux ne doivent pas contenir de données RH sensibles inutiles.
 
-## 10. Décisions et options écartées
+## 9. Justification des choix
 
-| Option écartée | Justification |
+| Décision | Justification |
 |---|---|
-| Accès direct au DW pour les managers | Risque de divulgation |
-| Compte partagé entre plusieurs utilisateurs | Absence de traçabilité individuelle |
-| Accès permanent aux données Raw pour les Data Engineers | Privilèges excessifs |
-| Export libre depuis Power BI | Risque de diffusion non contrôlée |
-| Accès à tous les sites pour les managers | Non-respect du moindre privilège |
+| RBAC | Adapter les permissions aux responsabilités |
+| Filtrage par site | Empêcher les accès entre entrepôts |
+| Séparation des comptes ETL | Limiter les conséquences d'une compromission |
+| Interdiction des exports | Réduire les risques de divulgation |
+| Revue trimestrielle | Identifier les permissions devenues inutiles |
+| Journalisation | Faciliter la détection et l'analyse des incidents |
 
-## 11. Validation
+## 10. Points à valider
 
-Les permissions doivent être vérifiées à travers
-des scénarios de tests autorisés et interdits.
+- Seuil minimal de diffusion des indicateurs.
+- Fréquence définitive des revues d'accès.
+- Configuration des restrictions dans Power BI.
+- Correspondance entre les rôles et les tables définitives.
+- Procédure d'accès exceptionnel.
 
-Les scripts SQL et le schéma de contrôle des accès
-seront associés à ce document.
-
-Auteur principal : Walid Makboul
+**Auteur principal : Walid Makboul**
