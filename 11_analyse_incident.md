@@ -1,3 +1,11 @@
+---
+audience: equipe
+maturity: brouillon
+maturity_note: "À valider par le groupe après vérification des actions et responsabilités proposées."
+owner: "AMINE CHOUKIR"
+ia: "ChatGPT utilisé pour structurer et rédiger cette analyse à partir du scénario du projet ; le contenu reste à vérifier et à valider par le groupe."
+---
+
 # 11 - Analyse d’un incident de sécurité
 
 ## 11.1 Présentation de l’incident
