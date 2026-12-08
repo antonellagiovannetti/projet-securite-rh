@@ -2,8 +2,8 @@
 audience: equipe
 maturity: brouillon
 maturity_note: "À revalider après validation des exigences par le RSSI, le DPO et la DRH, et confirmation du budget par le FinOps."
-owner: "À compléter"
-ia: "Aide à la structuration, à la rédaction et à la reformulation à partir du cadrage du projet."
+owner: "Ala eddine Yakoubi"
+ia: "ChatGPT Aide à la structuration, à la rédaction et à la reformulation à partir du cadrage du projet."
 ---
 
 # 9. Définition des exigences de sécurité
