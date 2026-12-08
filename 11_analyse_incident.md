@@ -2,15 +2,15 @@
 
 ## 11.1 Présentation de l’incident
 
-Dans le cadre de notre projet, on suppose qu’un incident s’est produit le 20 novembre 2026 vers 10 h 15. Un responsable de service a constaté que son tableau de bord Power BI lui permettait de voir des rémunérations individuelles qui ne devraient pas être accessibles.
+Dans le cadre de notre projet, on suppose qu’un incident s’est produit le 20 novembre 2026 vers 10 h 15. Un responsable d’entrepôt à Lille a constaté que le dashboard Managers lui permettait de voir des indicateurs concernant l’entrepôt de Nantes, qui ne relèvent pas de son périmètre d’accès.
 
-Le rapport devait normalement afficher uniquement des indicateurs agrégés par service. Cependant, après une modification des droits d’accès, des utilisateurs ont pu accéder à des vues plus détaillées. Les informations concernées peuvent être :
+Le dashboard devait normalement afficher uniquement les effectifs et absences agrégés du site autorisé. Cependant, après une modification des droits d’accès, le filtre entre les sites n’a pas été appliqué correctement. Les informations potentiellement consultées peuvent être :
 
-- le salaire brut ;
-- les primes ;
-- le service du salarié ;
-- l’identifiant du salarié dans certaines vues ;
-- des informations sur les absences.
+- les effectifs du site de Nantes ;
+- les absences agrégées ;
+- les catégories d’effectif par service ;
+- le nombre de départs ou d’arrivées sur une période ;
+- des comparaisons susceptibles d’être rapprochées avec d’autres données.
 
 Cet incident est traité comme un problème de confidentialité. Il n’y a pas de preuve, à ce stade, que les données aient été modifiées ou téléchargées.
 
@@ -18,7 +18,7 @@ Cet incident est traité comme un problème de confidentialité. Il n’y a pas 
 
 | Heure | Ce qui s’est passé |
 | --- | --- |
-| 10 h 15 | Un responsable signale qu’il voit des données individuelles dans Power BI. |
+| 10 h 15 | Un responsable d’entrepôt signale qu’il voit les données du site de Nantes dans son dashboard. |
 | 10 h 22 | L’équipe du projet ouvre un ticket et demande que le rapport soit suspendu. |
 | 10 h 30 | Les accès du rôle Power BI concerné sont désactivés provisoirement. |
 | 10 h 35 | Les journaux Power BI et les journaux des accès sont conservés pour l’enquête. |
@@ -44,7 +44,7 @@ Nous avons décidé de ne pas tout remettre en service immédiatement. Il fallai
 
 ### Cause directe
 
-La cause directe est une mauvaise configuration du partage Power BI. La vue détaillée a été reliée à un rôle dont les droits étaient trop larges. Ainsi, les filtres appliqués au tableau de bord n’ont pas empêché certaines données individuelles d’être visibles.
+La cause directe est une mauvaise configuration du partage Power BI. Le dashboard Managers a été relié à une vue dont le filtre par site n’a pas été appliqué pour l’utilisateur concerné. Ainsi, les données du Data Mart `dm_management` destinées à Lille ont été affichées dans un périmètre plus large.
 
 ### Causes possibles
 
@@ -65,12 +65,12 @@ La cause principale retenue est l’absence de double vérification des habilita
 
 | Élément | Évaluation |
 | --- | --- |
-| Confidentialité | Risque élevé : des données salariales individuelles ont pu être consultées hors du périmètre prévu. |
+| Confidentialité | Risque élevé : des données RH agrégées d’un autre site ont pu être consultées hors du périmètre prévu. |
 | Disponibilité | Risque faible : le pipeline et les sources n’ont pas été arrêtés. |
 | Intégrité | Risque faible : aucune modification des données n’a été constatée. |
-| Personnes concernées | Les salariés dont les informations étaient visibles dans les vues ou auraient pu être exportées. |
+| Personnes concernées | Les salariés du site dont les effectifs ou absences agrégés étaient visibles. |
 | Utilisateurs concernés | Les personnes ayant reçu le rôle trop permissif. |
-| Conséquences possibles | Atteinte à la vie privée, tensions internes ou risque de divulgation de rémunérations. |
+| Conséquences possibles | Atteinte à la vie privée, tensions internes ou risque de réidentification par croisements de données. |
 
 Il est important de préciser qu’à ce stade, la présence de données dans l’écran ne signifie pas automatiquement qu’elles ont été consultées ou enregistrées par tous les utilisateurs. Il faut analyser les historiques Power BI pour savoir exactement quelles pages ont été ouvertes et si des exports ont eu lieu.
 
@@ -102,7 +102,7 @@ Les éléments utiles sont les journaux Power BI, les paramètres du workspace, 
 | Former les administrateurs du tableau de bord | RSSI / Direction RH | 30 jours ouvrés |
 | Organiser un exercice simulé de gestion d’incident | RSSI | 60 jours ouvrés |
 
-Les tests devront vérifier à la fois les cas autorisés et les cas interdits. Par exemple, un manager ne devra pas pouvoir afficher les salaires individuels, même si son service est associé au rapport.
+Les tests devront vérifier à la fois les cas autorisés et les cas interdits. Par exemple, un manager de Lille ne devra pas pouvoir afficher les données agrégées du site de Nantes, même si son compte est associé au dashboard Managers.
 
 ## 11.8 Remise en production
 
