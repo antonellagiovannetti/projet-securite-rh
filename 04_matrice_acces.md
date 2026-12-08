@@ -1,41 +1,33 @@
 ---
 audience: equipe
 maturity: brouillon
-maturity_note: "À valider par le groupe après vérification de l'inventaire des données, des habilitations et des mécanismes de filtrage."
+maturity_note: "À valider par le groupe après vérification de l'inventaire des données et des habilitations."
 owner: "Walid Makboul"
-ia: "ChatGPT utilisé pour structurer et rédiger ce document, proposer les rôles, les permissions et le schéma. Les décisions restent à vérifier et à valider par le groupe."
+ia: "ChatGPT utilisé pour structurer et rédiger la matrice des accès, proposer les rôles, les permissions et le schéma. Les choix restent à valider par le groupe."
 ---
 
-# 04 — Matrice des accès aux données RH
+# 04 — Rôles et matrice des accès aux données RH
 
-**Projet :** Noria Logistique — Plateforme décisionnelle RH sécurisée  
+**Projet :** Noria Logistique — Pipeline décisionnel RH sécurisé  
 **Sujet :** n° 8 — Tableau de bord RH  
 **Auteur principal :** Walid Makboul  
 **Statut :** Brouillon à valider par le groupe
 
----
-
 ## 1. Objectif et périmètre
 
-La gestion des accès constitue un élément central de la sécurité du pipeline décisionnel RH de Noria Logistique.
+La gestion des accès constitue un élément essentiel de la sécurité du pipeline décisionnel RH de Noria Logistique.
 
-Le pipeline centralise les données provenant du SIRH, du logiciel de paie, de la gestion des temps et absences (GTA) et de l'outil budgétaire. Ces données sont intégrées dans PostgreSQL avant d'être mises à disposition des métiers à travers Power BI.
+Le pipeline centralise les données provenant du SIRH, du logiciel de paie, de la gestion des temps et absences (GTA) et de l'outil budgétaire. Ces informations sont intégrées dans PostgreSQL avant d'être mises à disposition des différents métiers à travers Power BI.
 
-L'objectif est de garantir que chaque utilisateur accède uniquement aux informations nécessaires à ses responsabilités professionnelles.
+L'objectif est de garantir que chaque utilisateur accède uniquement aux données nécessaires à ses responsabilités professionnelles, tout en protégeant les informations personnelles et confidentielles des salariés.
 
-Trois principes sont retenus :
+Cette politique repose sur trois principes : le **moindre privilège**, la **séparation des responsabilités** et le **refus des accès par défaut**.
 
-- **Moindre privilège :** chaque utilisateur dispose uniquement des permissions nécessaires.
-- **Séparation des responsabilités :** les utilisateurs métiers, les comptes techniques et les administrateurs possèdent des droits distincts.
-- **Refus par défaut :** tout accès non explicitement autorisé est interdit.
-
-Cette politique concerne uniquement le pipeline décisionnel RH. Elle ne remplace pas les autorisations existantes dans les applications sources.
-
----
+Les permissions définies concernent uniquement le pipeline décisionnel RH et non les applications opérationnelles d'origine.
 
 ## 2. Identification des rôles métiers
 
-Les rôles sont définis selon les besoins d'utilisation des données et non uniquement selon le niveau hiérarchique des utilisateurs.
+Les rôles sont définis selon les besoins d'utilisation des données et les responsabilités professionnelles de chaque utilisateur.
 
 | Rôle | Données nécessaires | Finalité |
 |---|---|---|
@@ -50,17 +42,13 @@ Les rôles sont définis selon les besoins d'utilisation des données et non uni
 
 La direction RH consulte les indicateurs permettant d'analyser l'évolution des effectifs, des contrats et de l'absentéisme.
 
-Elle utilise principalement le Data Mart `dm_pilotage_rh`.
-
-Les informations sont présentées sous forme d'indicateurs collectifs et non de dossiers individuels.
+Elle utilise principalement le Data Mart `dm_pilotage_rh`. Les informations sont présentées sous forme d'indicateurs collectifs et non de dossiers individuels.
 
 ### 2.2 Responsable paie et direction financière
 
 Ces utilisateurs disposent d'un accès au Data Mart `dm_masse_salariale`.
 
-Le responsable paie peut contrôler la cohérence des montants agrégés provenant du logiciel de paie.
-
-La direction financière analyse les dépenses salariales et les écarts entre le budget prévisionnel et les dépenses réelles.
+Le responsable paie peut contrôler la cohérence des montants agrégés provenant du logiciel de paie, tandis que la direction financière analyse les dépenses salariales et les écarts entre le budget prévisionnel et les dépenses réelles.
 
 Les salaires individuels restent exclus des tableaux de bord. Leur traitement opérationnel relève du logiciel de paie et de ses propres habilitations.
 
@@ -68,9 +56,7 @@ Les salaires individuels restent exclus des tableaux de bord. Leur traitement op
 
 La direction générale consulte une synthèse consolidée des effectifs, de l'absentéisme et des dépenses de personnel.
 
-Son accès repose sur des vues agrégées provenant des Data Marts RH et financiers.
-
-Elle ne dispose pas d'un accès direct aux données individuelles du Data Warehouse.
+Son accès repose sur des vues agrégées provenant des Data Marts RH et financiers. Elle ne dispose pas d'un accès direct aux données individuelles du Data Warehouse.
 
 ### 2.4 Managers
 
@@ -80,18 +66,11 @@ Par exemple, un manager de Lille peut suivre les effectifs et l'absentéisme de 
 
 Cette restriction est appliquée au niveau des données et pas uniquement dans l'interface Power BI.
 
----
-
 ## 3. Matrice des accès métiers
 
 La matrice suivante présente les autorisations proposées pour les principaux ensembles de données du pipeline.
 
-**Légende :**
-
-- **A :** données agrégées.
-- **C :** données consolidées.
-- **S :** données agrégées limitées au site.
-- **X :** accès interdit.
+**Légende :** A = données agrégées ; C = données consolidées ; S = données agrégées limitées au site ; X = accès interdit.
 
 | Données | RH | RH habilitées | Paie | Finance | Direction générale | Manager |
 |---|---|---|---|---|---|---|
@@ -109,66 +88,64 @@ Aucun utilisateur métier ne dispose d'un accès direct aux tables `raw_rh` ou `
 
 Les données individuelles nécessaires aux calculs restent protégées dans les zones techniques du pipeline. Les tableaux de bord exposent uniquement les résultats autorisés.
 
----
-
-## 4. Accès techniques au pipeline
+## 4. Matrice des rôles techniques
 
 Les traitements automatisés utilisent des comptes de service distincts afin de limiter les permissions à chaque étape du pipeline.
 
-| Rôle technique | Zone accessible | Permissions nécessaires |
-|---|---|---|
-| ETL Ingestion | `raw_rh` | Écriture dans les tables de chargement autorisées |
-| ETL Intégration | `raw_rh`, `dw_rh` | Lecture Raw et alimentation du DW |
-| ETL Reporting | `dw_rh`, Data Marts | Lecture des données nécessaires et alimentation des Data Marts |
-| Data Engineer | Métadonnées, journaux et vues techniques | Consultation et maintenance contrôlées |
-| Administrateur PostgreSQL | Infrastructure PostgreSQL | Administration technique et gestion des privilèges |
+| Ressource | ETL Ingestion | ETL Intégration | ETL Reporting | Data Engineer | Administrateur BDD |
+|---|---|---|---|---|---|
+| `raw_rh` | Écriture | Lecture | X | Accès exceptionnel | Administration contrôlée |
+| `dw_rh` | X | Lecture / écriture | Lecture | Accès technique limité | Administration contrôlée |
+| `dm_pilotage_rh` | X | X | Écriture | Accès technique limité | Administration contrôlée |
+| `dm_masse_salariale` | X | X | Écriture | Accès technique limité | Administration contrôlée |
+| `dm_management` | X | X | Écriture | Accès technique limité | Administration contrôlée |
+| Journaux techniques | Limités à son activité | Limités à son activité | Limités à son activité | Lecture autorisée | Administration contrôlée |
 
-Les comptes ETL ne sont pas utilisés pour les connexions humaines. Ils ne disposent pas de permissions d'administration générales.
+### 4.1 Comptes ETL
 
-Le Data Engineer travaille normalement avec des données fictives ou des informations techniques. Tout accès exceptionnel aux données personnelles doit être justifié, approuvé, limité dans le temps et journalisé.
+Les comptes ETL sont utilisés uniquement pour les traitements automatisés.
 
-L'administrateur PostgreSQL possède des responsabilités particulières. Ses privilèges élevés doivent être protégés par une authentification renforcée et une traçabilité adaptée.
+Le compte **ETL Ingestion** récupère les informations provenant des différentes sources et les charge dans la zone Raw.
 
-Le RSSI contrôle les habilitations sensibles et les incidents de sécurité. Le DPO intervient dans la validation des règles relatives aux données personnelles.
+Le compte **ETL Intégration** lit les données Raw, réalise les transformations nécessaires et alimente le Data Warehouse.
 
-Ces fonctions de contrôle ne nécessitent pas un accès permanent à l'ensemble des données RH.
+Le compte **ETL Reporting** consulte les données nécessaires du Data Warehouse et alimente les trois Data Marts.
 
----
+Cette séparation évite qu'un seul compte technique dispose de toutes les permissions sur le pipeline.
+
+### 4.2 Data Engineer et administrateur
+
+Le Data Engineer assure la maintenance et le contrôle de qualité des traitements. Ses accès ordinaires sont limités aux informations techniques, aux métadonnées et aux journaux autorisés.
+
+Tout accès exceptionnel aux données personnelles doit être justifié, approuvé, temporaire et journalisé.
+
+L'administrateur PostgreSQL gère l'infrastructure, les sauvegardes et les permissions. Ses privilèges techniques élevés doivent être contrôlés et tracés.
+
+Le RSSI supervise les habilitations sensibles et les incidents de sécurité. Le DPO intervient dans la validation des règles concernant les données personnelles.
 
 ## 5. Schéma de contrôle des accès
 
-Le schéma suivant présente la séparation entre les utilisateurs métiers et les comptes techniques.
+Le schéma horizontal suivant présente le parcours des données, les comptes techniques et les rôles métiers autorisés à consulter les indicateurs.
 
 ```mermaid
-flowchart TB
-    A["Sources : SIRH, Paie, GTA, ERP"]
+flowchart LR
+    A["Sources RH<br/>SIRH, Paie, GTA, ERP"]
+    B["ETL<br/>Ingestion"]
+    C["Raw RH"]
+    D["ETL<br/>Intégration"]
+    E["Data Warehouse RH"]
+    F["ETL<br/>Reporting"]
 
-    subgraph TECH["Traitements techniques"]
-        B["ETL Ingestion"]
-        C["Zone Raw RH"]
-        D["ETL Intégration"]
-        E["Data Warehouse RH"]
-        F["ETL Reporting"]
-    end
+    G["dm_pilotage_rh"]
+    H["dm_masse_salariale"]
+    I["dm_management"]
 
-    subgraph MARTS["Data Marts PostgreSQL"]
-        G["dm_pilotage_rh"]
-        H["dm_masse_salariale"]
-        I["dm_management"]
-    end
+    J["Direction RH"]
+    K["RH habilitées<br/>Paie / Finance"]
+    L["Direction générale"]
+    M["Managers<br/>de leur site"]
 
-    subgraph METIERS["Restitution Power BI"]
-        J["Direction RH"]
-        K["RH habilitées / Paie / Finance"]
-        L["Direction générale"]
-        M["Managers par site"]
-    end
-
-    A --> B
-    B --> C
-    C --> D
-    D --> E
-    E --> F
+    A --> B --> C --> D --> E --> F
 
     F --> G
     F --> H
@@ -176,28 +153,22 @@ flowchart TB
 
     G --> J
     G --> L
+
     H --> K
     H --> L
+
     I --> M
 ```
 
 Les flèches représentent les flux de données et les possibilités de consultation autorisées, et non des permissions SQL directes.
 
-Les contrôles d'accès sont appliqués à plusieurs niveaux : comptes PostgreSQL, vues de restitution, restrictions par site et droits Power BI.
-
----
+Les utilisateurs métiers accèdent aux indicateurs à travers Power BI. La direction générale consulte uniquement les vues consolidées autorisées.
 
 ## 6. Restrictions de sécurité
 
 ### 6.1 Contrôle des accès par rôle
 
-La politique repose sur un modèle RBAC (*Role-Based Access Control*).
-
-Les permissions sont attribuées selon le rôle professionnel de l'utilisateur.
-
-Un manager ne reçoit donc pas les mêmes droits qu'un responsable financier.
-
-Une modification de fonction entraîne une réévaluation des permissions.
+La gestion des accès repose sur un modèle RBAC (*Role-Based Access Control*), permettant d'attribuer les permissions selon les responsabilités professionnelles de chaque utilisateur. Ainsi, les ressources accessibles à la direction RH, aux responsables financiers et aux managers sont différentes. Chaque utilisateur dispose uniquement des droits nécessaires à ses missions, et tout changement de poste entraîne une réévaluation de ses autorisations afin de préserver la confidentialité des données RH.
 
 ### 6.2 Filtrage des données par site
 
@@ -213,7 +184,7 @@ Le filtrage s'appuie sur le site associé à leur identité professionnelle.
 
 La restriction pourra être appliquée par des vues PostgreSQL adaptées et par la sécurité au niveau des lignes dans Power BI.
 
-Si Power BI utilise un mode d'importation, les contrôles RLS doivent être correctement appliqués dans le modèle Power BI, car les utilisateurs ne consultent alors pas directement les lignes PostgreSQL.
+Si Power BI utilise un mode d'importation, les contrôles RLS doivent être correctement appliqués dans le modèle Power BI.
 
 ### 6.3 Protection des données sensibles
 
@@ -221,9 +192,7 @@ Les salaires individuels, les identifiants techniques des salariés et les infor
 
 Les données sont agrégées avant leur exposition aux utilisateurs métiers.
 
-Un seuil minimal de 10 salariés est proposé pour la diffusion des indicateurs sensibles.
-
-Ce seuil reste à valider et doit être complété par des contrôles contre la réidentification par filtrage ou recoupement.
+Un seuil minimal de 10 salariés est proposé pour la diffusion des indicateurs sensibles. Ce seuil reste à valider et doit être complété par des contrôles contre la réidentification par filtrage ou recoupement.
 
 ### 6.4 Contrôle des exports
 
@@ -232,8 +201,6 @@ Les exports de données depuis Power BI sont interdits par défaut.
 Une exception peut être accordée lorsqu'un besoin professionnel est justifié, après validation du responsable métier.
 
 Les exports autorisés doivent être limités aux informations nécessaires et faire l'objet d'une traçabilité adaptée.
-
----
 
 ## 7. Attribution et révocation des accès
 
@@ -246,8 +213,6 @@ Lors d'un changement de poste ou de site, les anciens droits sont supprimés et 
 En cas de départ, les accès sont révoqués au moment où ils ne sont plus nécessaires.
 
 Les accès exceptionnels doivent être limités dans le temps et supprimés automatiquement ou contrôlés à leur expiration.
-
----
 
 ## 8. Règle de revue des habilitations
 
@@ -265,8 +230,6 @@ Une vérification supplémentaire intervient après un changement organisationne
 
 La fréquence trimestrielle reste à confirmer par le groupe.
 
----
-
 ## 9. Journalisation et traçabilité
 
 La journalisation permet de détecter les accès suspects et de faciliter les investigations en cas d'incident.
@@ -278,43 +241,6 @@ Les comptes techniques ETL font également l'objet d'une surveillance afin de re
 Les journaux doivent être protégés contre les modifications non autorisées et accessibles uniquement aux personnes habilitées.
 
 Ils ne doivent pas contenir inutilement les salaires, les informations médicales ou le contenu complet des données RH.
-
----
-
-## 10. Justification des décisions
-
-Les choix d'accès sont directement liés aux besoins des métiers.
-
-La direction RH et la finance disposent de ressources différentes, car leurs finalités ne sont pas identiques.
-
-La direction générale consulte des indicateurs consolidés et les managers restent limités à leur site.
-
-La séparation des comptes ETL évite qu'un seul compte technique dispose de tous les droits sur le pipeline.
-
-L'interdiction des accès directs au Data Warehouse pour les utilisateurs métiers réduit les risques d'exposition des informations individuelles.
-
-Enfin, la revue des habilitations et la journalisation permettent de maintenir la sécurité dans le temps et de faciliter les enquêtes en cas d'incident.
-
-### Options écartées
-
-| Option | Motif du rejet |
-|---|---|
-| Accès direct des managers au Data Warehouse | Exposition excessive des données individuelles |
-| Compte ETL unique pour tout le pipeline | Concentration des permissions |
-| Accès permanent aux données Raw pour les Data Engineers | Privilèges excessifs |
-| Export libre depuis Power BI | Risque de diffusion non maîtrisée |
-
----
-
-## 11. Points restant à valider
-
-Les décisions suivantes devront être confirmées avec le groupe :
-
-1. La correspondance exacte entre les rôles et les tables de l'inventaire.
-2. Le seuil minimal de diffusion des indicateurs sensibles.
-3. La fréquence définitive de revue des habilitations.
-4. Le mécanisme de filtrage retenu dans Power BI.
-5. Les modalités d'accès exceptionnel aux données individuelles.
 
 ---
 
