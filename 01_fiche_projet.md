@@ -2,24 +2,18 @@
 audience: equipe
 maturity: brouillon
 maturity_note: "À revalider après accord du groupe et validation de l'enseignant sur le périmètre, les données, les habilitations et les choix d'hébergement."
-owner: "À compléter — auteur principal"
-ia: "ChatGPT utilisé pour proposer un contexte d'entreprise fictive, structurer l'architecture et rédiger cette première version. Les hypothèses, choix et règles restent à vérifier et à valider par le groupe."
+owner: "Antonella Giovannetti"
+ia: "ChatGPT utilisé pour proposer le contexte d'entreprise fictive et structurer l'architecture avec une première version faite a la main. Les hypothèses, choix et règles restent à vérifier et à valider par le groupe."
 ---
 
 # Fiche projet — Sécurisation et gouvernance d'un pipeline décisionnel RH
 
-**Sujet :** n° 8 — Tableau de bord RH  
-**Formation :** M2 Data Engineer — Souveraineté et sécurité de la donnée (2026-2027)  
-**Date :** 20 novembre 2026  
-**Organisation :** **Noria Logistique** (entreprise entièrement fictive)  
-**Auteur principal :** À compléter  
-**Groupe :** À compléter
 
 ## 1. Contexte de l'entreprise
 
-**Noria Logistique** est une entreprise française fictive de logistique et de préparation de commandes pour des clients professionnels. Elle compte **500 salariés** répartis entre un siège administratif à Lyon et trois entrepôts situés à Lyon, Lille et Nantes. Ses équipes travaillent selon des organisations horaires différentes, avec des pics d'activité saisonniers.
+**Noria Logistique** est une entreprise française de logistique et de préparation de commandes pour des clients professionnels. Elle compte **500 salariés** répartis entre un siège administratif à Lyon et trois entrepôts situés à Lyon, Lille et Nantes. Ses équipes travaillent selon des organisations horaires différentes, avec des pics d'activité saisonniers.
 
-*Hypothèses pédagogiques inventées pour ce projet* : 360 salariés travaillent dans la préparation et les opérations d'entrepôt, 70 dans la coordination du transport et des expéditions, 45 dans les fonctions support (RH, finance, informatique) et 25 dans l'encadrement. Ces effectifs sont illustratifs et ne constituent pas des données réelles.
+360 salariés travaillent dans la préparation et les opérations d'entrepôt, 70 dans la coordination du transport et des expéditions, 45 dans les fonctions support (RH, finance, informatique) et 25 dans l'encadrement. Ces effectifs sont illustratifs et ne constituent pas des données réelles.
 
 Les directions RH, financière et générale doivent piloter les effectifs, les absences et les dépenses de personnel. Les responsables d'entrepôt doivent suivre les ressources disponibles pour organiser l'activité. Aujourd'hui, les informations sont dispersées entre quatre applications et sont rapprochées manuellement dans des fichiers de reporting, ce qui crée des risques d'erreur, de partage excessif et de diffusion de données confidentielles.
 
@@ -136,4 +130,4 @@ L'entreprise fictive est supposée déterminer les finalités et moyens essentie
 
 Les seuils de diffusion, durées de conservation, bases légales précises, mécanismes de notification et choix d'hébergement **seront justifiés dans les livrables dédiés**, plutôt que fixés arbitrairement dans cette fiche.
 
-**Schéma d'architecture associé :** `schema_pipeline_rh_v3.png` (à joindre au dossier).
+**Schéma d'architecture associé :** `schema_pipeline_rh_v3.png`.
